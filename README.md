@@ -10,6 +10,8 @@ Open `index.html` for the menu, or go straight to a game's folder.
 | Forehead frenzy | `forehead/` | Teams take turns | One phone |
 | Christmas emoji puzzles | `emoji/` | 2 to 4 teams | One host screen everyone can see |
 | Christmas Eve bingo | `bingo/` | Everyone | Each person's own phone |
+| The Case of the Missing Pavlova | `missing-pavlova/` | 6 to 10 players | One host screen, each player's own phone |
+| Murder at the Christmas BBQ | `christmas-bbq-murder/` | 6 to 10 players | One host screen, each player's own phone |
 
 Nothing connects between phones, so the games work with patchy Wi-Fi. Each page remembers its game on that device, so a refresh or a closed tab carries on where you left off.
 
@@ -39,6 +41,17 @@ Nothing connects between phones, so the games work with patchy Wi-Fi. Each page 
 2. Tap a square when it happens tonight. The middle square is free.
 3. A full row, column or diagonal is bingo: the phone celebrates and shows the name and card number. Keep going for more lines or a full house.
 4. **New card** deals a fresh card; **Undo last tap** fixes a mis-tap.
+
+### The two mysteries: Missing Pavlova and Christmas BBQ murder
+Both work the same way. *The Case of the Missing Pavlova* is family friendly (someone ate Aunty Bev's pav during a blackout). *Murder at the Christmas BBQ* is a darker, cosy murder (Great-Uncle Reg is poisoned before he can change his will), with no gore.
+
+1. The host opens the game on the TV or a laptop, taps **Host on this screen** and picks how many are playing (6 to 10, host included). The screen shows a four-letter game code and the cast with player numbers.
+2. Each player opens the same page on their phone, taps **I'm a player**, types the code and picks their number. Their card shows who they are (read aloud), and a private part: whether they did it, the truth about where they were and two other facts, a secret to hide, three things they noticed about other people, and a personal goal. A notebook tab helps them track what they hear.
+3. The code secretly picks the culprit, so nobody knows who did it, not even the host, and everyone can play.
+4. The host screen reads the story, then runs three rounds. Each round shows a new piece of evidence that matches one fact about the culprit, a red herring, talking points and a timer. Innocent players tell the truth about their three facts; the culprit may lie, but someone else noticed each of their facts.
+5. Everyone votes and the host taps in the votes, then **Reveal** plays a drumroll and shows the culprit, their confession and how the clues fit. **Play again** gives a new cast and a new culprit.
+
+The two pages are built from `tools/mystery/engine.html` and the story text in `tools/mystery/build.py`. To change the wording, edit `build.py` and run `python3 tools/mystery/build.py` from the repo root.
 
 ## Putting the games online
 

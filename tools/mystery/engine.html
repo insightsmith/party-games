@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="__SEARCH__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?__FONTS__&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+__THEME__
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.d{font-family:var(--disp);font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+p{margin:.5em 0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:48px;padding:10px 18px;font-weight:800;touch-action:manipulation}
+button.p{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+button.s{background:var(--sup);color:var(--onsup);border-color:var(--sup)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.big{min-height:64px;font-size:21px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+input{font-size:28px;letter-spacing:.3em;text-transform:uppercase;text-align:center;border:3px solid var(--line);background:var(--card);border-radius:14px;padding:10px;width:100%;max-width:280px;font-weight:800}
+.hide{display:none!important}
+.top{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--heroBg);color:var(--heroInk)}
+.top .d{font-size:20px;flex:1}
+.top button{background:transparent;color:inherit;border-color:currentColor;min-height:40px;padding:4px 12px;font-size:15px}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 120px}
+.hero{background:var(--heroBg);color:var(--heroInk);margin:-16px -16px 20px;padding:28px 18px 30px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:center}
+.hero h1{font-size:clamp(38px,7.5vw,68px)}
+.hero p{font-size:18px;max-width:36ch}
+.hero svg{width:100%;height:auto;max-height:340px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero svg{max-height:220px;order:-1}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
+.card h2{font-size:28px;margin-bottom:6px}
+.card h3{font-size:22px;margin:4px 0 8px}
+.muted{color:var(--soft);font-size:15px}
+.steps{padding-left:1.2em;margin:.4em 0}.steps li{margin:.35em 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.code{font-family:var(--disp);font-size:clamp(54px,12vw,110px);letter-spacing:.12em;color:var(--acc);line-height:1}
+.chip{display:inline-block;background:var(--acc);color:var(--onacc);border-radius:999px;padding:2px 12px;font-weight:800;font-size:15px}
+.cast{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.cast li{background:var(--bg);border-radius:12px;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--sup);color:var(--onsup);display:grid;place-items:center;font-weight:800}
+.prog{display:flex;gap:6px;margin:0 0 14px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.y{background:var(--acc)}
+.story p{font-size:clamp(19px,2.4vw,26px);line-height:1.45;max-width:46ch}
+.ev{background:var(--evBg);color:var(--evInk);border-radius:20px;padding:22px;position:relative;overflow:hidden}
+.ev .tag{font-weight:800;font-size:15px;opacity:.85}
+.ev h2{font-size:clamp(32px,5vw,54px);margin:6px 0 10px}
+.ev p{font-size:clamp(19px,2.3vw,25px);max-width:48ch}
+.ev:after{content:none;position:absolute;right:-30px;top:18px;width:200px;height:26px;background:repeating-linear-gradient(-45deg,var(--tape) 0 22px,#111 22px 40px);transform:rotate(28deg);opacity:.9}
+.timer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.timer .t{font-family:var(--disp);font-size:52px;min-width:4ch;font-variant-numeric:tabular-nums}
+.timer .t.end{color:var(--acc)}
+.navb{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;z-index:5}
+.navb button{flex:1;max-width:360px}
+.vote{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.vote .v{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px}
+.vote .v b{flex:1}
+.vote .v span{font-family:var(--disp);font-size:30px;min-width:1.6ch;text-align:center}
+.vote button{min-width:48px;padding:0}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.nums button{text-align:left;display:flex;gap:10px;align-items:center;min-height:62px}
+.who h1{font-size:clamp(36px,10vw,60px)}
+.sec{margin:14px 0}
+.sec .lbl{font-weight:800;font-size:14px;color:var(--soft);margin-bottom:4px}
+.verdict{background:var(--evBg);color:var(--evInk);border-radius:16px;padding:16px}
+.verdict h2{font-size:32px}
+.facts{list-style:none;padding:0;margin:0}.facts li{padding:10px 0;border-top:1px solid var(--line)}.facts li:first-child{border:0}
+.tabs{display:flex;gap:8px;margin:10px 0}.tabs button{flex:1}
+.nb{display:grid;gap:8px}
+.nb .r{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px}
+.nb .r.x{opacity:.45}
+.nb .r .n{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
+.nb .r .n button{min-height:40px;padding:4px 12px;font-size:14px}
+.nb .c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.nb .c button{min-height:44px;padding:4px;font-size:14px;line-height:1.15;font-weight:600}
+.nb .c button.set{background:var(--sup);color:var(--onsup);border-color:var(--sup)}
+.cover{position:fixed;inset:0;background:#000;color:#fff;display:grid;place-items:center;text-align:center;z-index:20;padding:20px}
+.cover .d{font-size:clamp(34px,7vw,72px)}
+.cover .cd{font-size:clamp(120px,30vw,260px);color:var(--acc);font-family:var(--disp);line-height:1}
+.rv h1{font-size:clamp(48px,10vw,96px);color:var(--acc)}
+.cf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}
+.cf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 3.2s linear forwards}
+@media(min-width:760px){.ev{padding-right:150px}.ev:after{content:""}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.5,1)}
+@media(prefers-reduced-motion:reduce){.cf{display:none}.pop{animation:none}}
+.fit{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.fit li{background:var(--bg);border-radius:12px;padding:10px 12px}
+.err{color:var(--acc);font-weight:800}
+</style>
+</head>
+<body>
+<div class="top"><span class="d" id="ttl">__TITLE__</span><button id="homeb" class="hide">Menu</button></div>
+<main id="app"><p>Loading the case file…</p></main>
+<div id="nav" class="navb hide"></div>
+<template id="hero">__HERO__</template>
+<script type="application/json" id="content">__CONTENT__</script>
+<script>
+{
+const C=JSON.parse(document.getElementById('content').textContent);
+const AL='ABCDEFGHJKMNPQRSTVWXYZ',KEY='mystery-'+C.id;
+const $=s=>document.querySelector(s),app=$('#app'),nav=$('#nav');
+const EXTRA=['Each player may ask one direct question to anyone they like.','Last chance to change your story. Anyone want to come clean about something?','Everyone names their top suspect and gives one reason.'];
+const STEPS=['setup','story','meet','r0','r1','r2','vote','reveal'];
+const TIMES={meet:300,r0:420,r1:420,r2:420,vote:180};
+
+let S={view:'home',h:{n:8,code:'',step:0,votes:{},tl:300,te:0,rev:false},p:{code:'',num:0,tab:'card',show:false,notes:{}}};
+
+/* game maths: the 4-letter code holds the player count and a seed */
+const mb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function decode(c){c=(c||'').toUpperCase();if(!/^[A-Z]{4}$/.test(c))return null;let v=0;for(const ch of c){const i=AL.indexOf(ch);if(i<0)return null;v=v*22+i}return{n:6+v%5,s:Math.floor(v/5)}}
+function encode(n){const s=Math.floor(Math.random()*46850);let v=s*5+(n-6),c='';for(let i=0;i<4;i++){c=AL[v%22]+c;v=Math.floor(v/22)}return c}
+const cache={};
+function build(code){
+  if(cache[code])return cache[code];
+  const d=decode(code);if(!d)return null;
+  const r=mb(d.s*7919+C.salt);
+  const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const rest=sh(C.chars.map((_,i)=>i).slice(1)).slice(0,d.n-1);
+  const cast=sh([0,...rest]);
+  const cul=Math.floor(r()*d.n);
+  const offs=sh([...Array(d.n-1)].map((_,i)=>i+1)).slice(0,3);
+  const A=p=>C.chars[cast[p]].a;
+  let order=[0,1,2],bs=-1;
+  for(const o of sh([[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]])){
+    const m1=cast.filter((_,p)=>A(p)[o[0]]==A(cul)[o[0]]).length;
+    const m2=cast.filter((_,p)=>A(p)[o[0]]==A(cul)[o[0]]&&A(p)[o[1]]==A(cul)[o[1]]).length;
+    const sc=(m2>=2?10:0)+Math.min(m1,5)+(m1>m2?1:0);
+    if(sc>bs){bs=sc;order=o}
+  }
+  return cache[code]={code,n:d.n,cast,cul,offs,order,her:sh(C.herrings).slice(0,3)};
+}
+const ch=(g,p)=>C.chars[g.cast[p]];
+const val=(g,p,k)=>C.attrs[k].vals[ch(g,p).a[k]];
+const wit=(g,p,k)=>(p+g.offs[k])%g.n;
+const fill=(t,n)=>t.split('{n}').join(n);
+
+/* saving */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function snap(){return S}
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* sound */
+let ac;
+function tone(f,d,type,vol){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+/* ---------- views ---------- */
+function render(){
+  $('#homeb').classList.toggle('hide',S.view=='home');
+  nav.classList.add('hide');nav.innerHTML='';
+  if(S.view=='host')host();else if(S.view=='player')player();else home();
+  save();
+}
+
+function home(){
+  app.innerHTML=`<section class="hero"><div><h1>${C.title}</h1><p>${C.tagline}</p><p class="muted" style="color:inherit;opacity:.85">${C.players}</p></div>${$('#hero').innerHTML}</section>
+  <div class="two">
+   <div class="card"><h2>Host the game</h2><p>Put this screen on the TV or a laptop. It tells the story, shows the clues, runs the timer and does the big reveal.</p><button class="p big" data-go="host">Host on this screen</button></div>
+   <div class="card"><h2>I'm a player</h2><p>Open this page on your own phone, type the game code from the host screen and pick your player number.</p><button class="s big" data-go="player">Open my character card</button></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>How to play</h2><ol class="steps">
+   <li>The host picks how many are playing (6 to 10) and gets a four-letter game code. Everyone, the host included, can play.</li>
+   <li>Each player opens this page on their phone, enters the code and picks their number. Their phone shows their character, their secret and what they noticed tonight.</li>
+   <li>One player is secretly the culprit. The code chooses who, so nobody knows, not even the host.</li>
+   <li>Three rounds of evidence appear on the host screen. Talk, question, accuse. Innocent players tell the truth about their three facts. The culprit may lie.</li>
+   <li>Everyone votes, then the host reveals who did it and how the clues fit.</li></ol>
+   <p class="muted">About 45 to 60 minutes. Phones don't talk to each other, so no Wi-Fi tricks or accounts are needed once the page is open. Play again for a new cast and a new culprit.</p></div>`;
+}
+
+/* ---------- host ---------- */
+function setStep(i){const h=S.h;h.step=Math.max(0,Math.min(STEPS.length-1,i));h.te=0;h.tl=TIMES[STEPS[h.step]]||0;render();scrollTo(0,0)}
+function newCode(){S.h.code=encode(S.h.n);S.h.votes={};S.h.rev=false}
+function host(){
+  const h=S.h;if(!h.code||!decode(h.code)||decode(h.code).n!=h.n)newCode();
+  const g=build(h.code),st=STEPS[h.step];
+  let out=`<div class="prog">${STEPS.map((_,i)=>`<i class="${i<=h.step?'y':''}"></i>`).join('')}</div>`;
+  const tm=()=>`<div class="timer card"><span class="t" id="tm">${mmss(left())}</span><button id="tgo" class="p">${h.te?'Pause':'Start timer'}</button><button id="tplus">+1 min</button><button id="treset">Reset</button></div>`;
+  if(st=='setup'){
+    out+=`<div class="two"><div class="card"><h2>How many are playing?</h2><div class="row">${[6,7,8,9,10].map(n=>`<button data-n="${n}" class="${n==h.n?'on':''}">${n}</button>`).join('')}</div>
+      <p class="muted">Count everyone with a phone, host included.</p>
+      <h3 style="margin-top:14px">Game code</h3><div class="code">${h.code}</div>
+      <p>Players open this page on their phone, tap <b>I'm a player</b> and type <b>${h.code}</b>.</p>
+      <button id="shuf">Shuffle the cast</button></div>
+      <div class="card"><h2>The cast</h2><p class="muted">Hand out the numbers. Each person picks theirs on their phone.</p><ul class="cast">${g.cast.map((c,p)=>`<li><span class="num">${p+1}</span><span><b>${C.chars[c].name}</b><br><span class="muted">${C.chars[c].role}</span></span></li>`).join('')}</ul></div></div>`;
+    nav.innerHTML=`<button class="p big" data-step="1">Everyone's in: start the story</button>`;
+  }else if(st=='story'){
+    out+=`<div class="card story"><span class="chip">Read this aloud</span>${C.story.map(t=>`<p>${t}</p>`).join('')}</div>`;
+  }else if(st=='meet'){
+    out+=`<div class="card"><h2>Meet the suspects</h2><p>In player order, everyone reads the <b>Who you are</b> part of their card aloud. Keep the private part private.</p><ul class="cast">${g.cast.map((c,p)=>`<li><span class="num">${p+1}</span><span><b>${C.chars[c].name}</b><br><span class="muted">${C.chars[c].role}</span></span></li>`).join('')}</ul></div>${tm()}`;
+  }else if(/^r\d$/.test(st)){
+    const k=+st[1],a=g.order[k],v=val(g,g.cul,a);
+    out+=`<h2 style="font-size:clamp(30px,5vw,46px);margin-bottom:10px">Round ${k+1} of 3</h2>
+     <div class="ev pop"><div class="tag">New evidence</div><h2>${v.ct}</h2><p>${v.cl}</p></div>
+     <div class="two" style="margin-top:14px"><div class="card"><h3>Talk about it</h3><p>${C.attrs[a].ask}</p><p>${EXTRA[k]}</p></div>
+     <div class="card"><h3>Also found</h3><p>${g.her[k]}</p>${k?`<h3 style="margin-top:12px">Evidence so far</h3><ul class="facts">${g.order.slice(0,k).map(b=>`<li><b>${val(g,g.cul,b).ct}:</b> ${val(g,g.cul,b).sum}</li>`).join('')}</ul>`:''}</div></div>${tm()}`;
+  }else if(st=='vote'){
+    const tot=Object.values(h.votes).reduce((a,b)=>a+b,0);
+    out+=`<div class="card"><h2>Final accusations</h2><p>Each player gets 30 seconds to say who did it and why. The culprit votes too, and will blame someone else. Then on three, everyone points at their suspect. Tap in the votes.</p></div>
+     <div class="vote" style="margin-top:12px">${g.cast.map((c,p)=>`<div class="v"><b>${C.chars[c].name}</b><button data-vm="${p}" aria-label="One fewer vote for ${C.chars[c].name}">−</button><span>${h.votes[p]||0}</span><button data-vp="${p}" aria-label="One more vote for ${C.chars[c].name}">+</button></div>`).join('')}</div>
+     <p class="muted">${tot} vote${tot==1?'':'s'} in.</p>${tm()}`;
+  }else if(st=='reveal'){
+    if(!h.rev){out+=`<div class="card" style="text-align:center;padding:40px 18px"><h2 style="font-size:clamp(34px,6vw,60px)">Ready?</h2><p>Dim the lights. Drumroll, please.</p><button class="p big" id="revb" style="max-width:420px">${C.revealBtn}</button></div>`}
+    else{
+      const c=ch(g,g.cul),max=Math.max(0,...Object.values(h.votes)),tops=g.cast.map((_,p)=>p).filter(p=>(h.votes[p]||0)==max&&max>0);
+      const right=h.votes[g.cul]||0,tot=Object.values(h.votes).reduce((a,b)=>a+b,0);
+      const won=tops.length==1&&tops[0]==g.cul;
+      out+=`<div class="card rv" style="text-align:center"><p class="d" style="font-size:26px">${C.revealLead}</p><h1 class="pop">${c.name}</h1><p class="muted">${c.role}</p>
+       <p style="font-size:clamp(19px,2.3vw,24px);max-width:46ch;margin:14px auto">"${c.motive}"</p></div>
+       <div class="ev" style="margin-top:14px"><div class="tag">The verdict</div><h2>${fill(won?C.winDet:C.winCul,c.name)}</h2><p>${tot?`${right} of ${tot} vote${tot==1?'':'s'} landed on ${c.name}.`:'No votes were tapped in.'}</p></div>
+       <div class="card" style="margin-top:14px"><h3>How the clues fit</h3><ul class="fit">${g.order.map((a,i)=>{const v=val(g,g.cul,a);return`<li><b>Clue ${i+1}, ${v.ct}.</b> ${v.sum} ${ch(g,wit(g,g.cul,a)).name} noticed that ${c.name} ${v.is}.</li>`}).join('')}</ul>
+       <p>Only ${c.name} matches all three. Did anyone finish their personal goal? Give them a cheer.</p></div>`;
+      nav.innerHTML=`<button class="p big" id="again">Play again: new cast and culprit</button>`;
+    }
+  }
+  if(st!='setup'&&!(st=='reveal'&&h.rev))nav.innerHTML=`<button data-step="${h.step-1}">Back</button>${st=='reveal'?'':`<button class="p" data-step="${h.step+1}">${['','','Meet the suspects','Next: round 1','Next: round 2','Next: round 3','Next: final vote','Next: the reveal'][h.step+1]||'Next'}</button>`}`;
+  if(st=='story')nav.innerHTML=`<button data-step="0">Back</button><button class="p" data-step="2">Meet the suspects</button>`;
+  app.innerHTML=out;
+  nav.classList.toggle('hide',!nav.innerHTML);
+}
+function left(){const h=S.h;return h.te?(h.te-Date.now())/1000:h.tl}
+let beeped=false;
+setInterval(()=>{const el=$('#tm');if(!el||!S.h.te)return;const l=left();el.textContent=mmss(l);if(l<=0){S.h.tl=0;S.h.te=0;el.classList.add('end');if(!beeped){beeped=true;tone(880,.4);setTimeout(()=>tone(660,.6),450)}const b=$('#tgo');if(b)b.textContent='Start timer';save()}},250);
+
+function reveal(){
+  const g=build(S.h.code),cv=document.createElement('div');cv.className='cover';document.body.append(cv);
+  let n=3;
+  const step=()=>{
+    if(n>0){cv.innerHTML=`<div><div class="d">${C.revealLead}</div><div class="cd pop">${n}</div></div>`;for(let i=0;i<6;i++)setTimeout(()=>tone(70+Math.random()*20,.12,'triangle',.5),i*150);n--;setTimeout(step,1000)}
+    else{cv.remove();S.h.rev=true;render();tone(523,.2);setTimeout(()=>tone(659,.2),180);setTimeout(()=>tone(784,.5),360);confetti()}
+  };step();
+}
+function confetti(){const f=document.createElement('div');f.className='cf';const cols=C.confetti;f.innerHTML=[...Array(70)].map(()=>`<i style="left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-delay:${Math.random()*1.2}s;animation-duration:${2.4+Math.random()*1.8}s"></i>`).join('');document.body.append(f);setTimeout(()=>f.remove(),5000)}
+
+/* ---------- player ---------- */
+function player(){
+  const p=S.p,g=p.code&&build(p.code);
+  if(!g||!p.num||p.num>g.n){
+    app.innerHTML=`<div class="card" style="text-align:center"><h2>Join the game</h2><p>Type the four-letter code on the host screen.</p>
+     <form id="jf"><input id="pc" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" value="${g?g.code:''}" aria-label="Game code"><p><button class="p" style="min-width:200px">Find the game</button></p></form>
+     <p id="perr" class="err"></p></div>
+     ${g?`<div class="card" style="margin-top:14px"><h2>Which player are you?</h2><p class="muted">Game ${g.code} · ${g.n} players. Pick the number the host gave you.</p><div class="nums">${g.cast.map((c,i)=>`<button data-pick="${i+1}"><span class="num">${i+1}</span>${C.chars[c].name}</button>`).join('')}</div></div>`:''}`;
+    return;
+  }
+  const me=p.num-1,c=ch(g,me),guilty=me==g.cul;
+  let out=`<div class="row" style="justify-content:space-between"><span class="chip">Player ${p.num} · Game ${g.code}</span><button id="leave" style="min-height:40px;padding:4px 12px;font-size:14px">Change player</button></div>
+   <div class="tabs"><button data-tab="card" class="${p.tab=='card'?'on':''}">My card</button><button data-tab="notes" class="${p.tab=='notes'?'on':''}">Notebook</button></div>`;
+  if(p.tab=='card'){
+    out+=`<div class="card who"><div class="lbl muted">Who you are</div><h1>${c.name}</h1><p class="muted" style="font-weight:800">${c.role}</p>
+     <div class="sec"><div class="lbl">Read this aloud when asked</div><p style="font-size:19px">"${c.intro}"</p></div>
+     <div class="sec"><div class="lbl">Play it as</div><p>${c.play}</p></div></div>`;
+    if(!p.show)out+=`<div class="card" style="margin-top:14px;text-align:center"><h3>Your private card</h3><p class="muted">Check nobody is looking over your shoulder.</p><button class="p big" id="show">Show my secrets</button></div>`;
+    else{
+      const mine=[0,1,2].map(k=>`<li><b>${C.attrs[k].name}:</b> ${val(g,me,k).own}</li>`).join('');
+      const seen=[0,1,2].map(k=>{const q=(me-g.offs[k]+g.n)%g.n;return`<li>${fill(val(g,q,k).wit,'<b>'+ch(g,q).name+'</b>')}</li>`}).join('');
+      out+=`<div class="card" style="margin-top:14px">
+       <div class="verdict"><h2>${guilty?C.gHead:C.iHead}</h2><p>${guilty?C.gRule:C.iRule}</p>${guilty?`<p><b>Why you did it:</b> ${c.motive}</p>`:''}</div>
+       <div class="sec"><div class="lbl">The truth about you at ${C.time}</div><ul class="facts">${mine}</ul></div>
+       <div class="sec"><div class="lbl">Your secret (hide it if you can)</div><p>${c.secret}</p></div>
+       <div class="sec"><div class="lbl">What you noticed tonight (all true)</div><ul class="facts">${seen}</ul></div>
+       <div class="sec"><div class="lbl">Your personal goal</div><p>${c.goal}</p></div>
+       <button class="big" id="hidep">Hide my secrets</button></div>`;
+    }
+  }else{
+    out+=`<div class="card"><h3>Detective notebook</h3><p class="muted">Tap a box to note what you hear. Tap again to change it. Cross off anyone you've cleared.</p></div><div class="nb" style="margin-top:10px">${g.cast.map((cc,q)=>{const n=p.notes[q]||{};return`<div class="r ${n.x?'x':''}"><div class="n"><span>${q+1}. ${C.chars[cc].name}${q==me?' (you)':''}</span><button data-x="${q}">${n.x?'Cleared':'Cross off'}</button></div><div class="c">${C.attrs.map((a,k)=>`<button data-nb="${q},${k}" class="${n[k]!=null?'set':''}" aria-label="${a.name} for ${C.chars[cc].name}">${n[k]!=null?a.vals[n[k]].lab:a.short+'?'}</button>`).join('')}</div></div>`}).join('')}</div>`;
+  }
+  app.innerHTML=out;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset,h=S.h,p=S.p;
+  if(t.id=='homeb'){S.view='home';render();return}
+  if(d.go){S.view=d.go;render();scrollTo(0,0);return}
+  if(d.n){h.n=+d.n;newCode();render();return}
+  if(t.id=='shuf'){newCode();render();return}
+  if(d.step!=null){setStep(+d.step);return}
+  if(t.id=='tgo'){if(h.te){h.tl=left();h.te=0}else{if(h.tl<=0)h.tl=TIMES[STEPS[h.step]]||300;h.te=Date.now()+h.tl*1000;beeped=false;tone(440,.08)}render();return}
+  if(t.id=='tplus'){if(h.te)h.te+=60000;else h.tl+=60;render();return}
+  if(t.id=='treset'){h.te=0;h.tl=TIMES[STEPS[h.step]]||300;render();return}
+  if(d.vp!=null){h.votes[d.vp]=(h.votes[d.vp]||0)+1;render();return}
+  if(d.vm!=null){h.votes[d.vm]=Math.max(0,(h.votes[d.vm]||0)-1);render();return}
+  if(t.id=='revb'){reveal();return}
+  if(t.id=='again'){newCode();h.step=0;render();scrollTo(0,0);return}
+  if(d.pick){p.num=+d.pick;p.show=false;p.tab='card';p.notes={};render();scrollTo(0,0);return}
+  if(t.id=='leave'){p.num=0;p.show=false;render();return}
+  if(d.tab){p.tab=d.tab;render();return}
+  if(t.id=='show'){p.show=true;render();return}
+  if(t.id=='hidep'){p.show=false;render();scrollTo(0,0);return}
+  if(d.x!=null){const n=p.notes[d.x]=p.notes[d.x]||{};n.x=!n.x;render();return}
+  if(d.nb){const[q,k]=d.nb.split(',');const n=p.notes[q]=p.notes[q]||{};n[k]=n[k]==null?0:n[k]>=2?null:n[k]+1;render();return}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!='jf')return;e.preventDefault();
+  const v=$('#pc').value.toUpperCase().replace(/[^A-Z]/g,'');
+  if(build(v)){if(S.p.code!=v){S.p.num=0;S.p.notes={}}S.p.code=v;render()}else $('#perr').textContent='That code doesn\'t look right. Check the host screen and try again.';
+});
+document.addEventListener('input',e=>{if(e.target.id=='pc')e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)});
+
+function start(d){
+  let saved=d&&d.view?d:null;
+  if(!saved){try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+  if(saved&&saved.h&&saved.p)S=saved;
+  render();
+}
+window.claude?.hot?.snapshot(snap);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
