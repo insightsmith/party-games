@@ -71,7 +71,128 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
-<header class="top"><span class="disp">Christmas emoji puzzles</span><button id="mute" type="button" aria-pressed="false">Sound on</button><a id="allGames" class="hide" href="../">All games</a></header>
+<!--xa-start: Christmas music and sound effects, made in the browser with the Web Audio API. Edit tools/sound/xmas-sound.html and run tools/sound/inject.py. -->
+<style>
+#xaBtn{position:fixed;right:12px;bottom:12px;z-index:60;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;border:0;background:#1d0a0c;color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;touch-action:manipulation}
+#xaBtn svg{width:26px;height:26px}
+#xaBtn:focus-visible,#xaPanel button:focus-visible,#xaPanel input:focus-visible{outline:3px solid #ffcf4a;outline-offset:2px}
+body{padding-bottom:76px}
+body.xa-lift #xaBtn{bottom:calc(84px + env(safe-area-inset-bottom))}
+body.xa-lift #xaPanel{bottom:calc(146px + env(safe-area-inset-bottom))}
+body.xa-top #xaBtn{top:8px;bottom:auto;right:96px;width:44px;height:44px;background:rgba(0,0,0,.35)}
+#xaPanel{position:fixed;right:12px;bottom:74px;z-index:61;width:min(300px,calc(100vw - 24px));background:#1d0a0c;color:#fff;border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);font:16px/1.4 Nunito,system-ui,sans-serif}
+body.xa-top #xaPanel{top:60px;bottom:auto}
+#xaPanel[hidden]{display:none}
+#xaPanel h3{margin:0 0 10px;font:400 22px/1 "Lilita One",Impact,system-ui,sans-serif}
+#xaPanel .xr{display:flex;gap:8px;margin-bottom:10px}
+#xaPanel .xr button{flex:1;min-height:48px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}
+#xaPanel .xr button[aria-pressed=true]{background:#d0102b;border-color:#d0102b}
+#xaPanel label{display:block;font-weight:800;margin-bottom:4px}
+#xaPanel input[type=range]{width:100%;accent-color:#ffcf4a;height:32px;padding:0;border:0;background:transparent}
+#xaPanel .xc{width:100%;margin-top:6px;min-height:44px;border-radius:12px;border:0;background:#ffcf4a;color:#2a0f10;font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}
+#xaPanel p{margin:6px 0 0;font-size:13px;opacity:.8}
+</style>
+<script>
+window.XA=(function(){
+"use strict";
+const AC=window.AudioContext||window.webkitAudioContext;
+let loaded=false,profile="main",cfg={on:true,music:true,vol:.7},ac=null,out=null,mus=null,fx=null,noise=null,unlocked=false,want=null,playing=null,sched=null,quietDefault=false;
+function load(p,quiet){if(p===profile&&loaded)return;loaded=true;profile=p;quietDefault=!!quiet;let s=null;try{s=JSON.parse(localStorage.getItem("xaSound:"+p)||"null")}catch(e){}
+ cfg=Object.assign({on:!quiet,music:!quiet,vol:.7},s||{});paint();apply()}
+function store(){try{localStorage.setItem("xaSound:"+profile,JSON.stringify(cfg))}catch(e){}}
+function ctx(){if(!AC)return null;if(!ac){try{ac=new AC();out=ac.createDynamicsCompressor();out.connect(ac.destination);
+ const m=ac.createGain();m.connect(out);m.gain.value=1;mus=ac.createGain();mus.gain.value=.45;mus.connect(m);fx=ac.createGain();fx.connect(m);out._m=m;
+ const len=ac.sampleRate;noise=ac.createBuffer(1,len,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1}catch(e){ac=null;return null}}
+ if(ac.state==="suspended"&&unlocked)ac.resume().catch(()=>{});return ac}
+function apply(){if(!ac)return;const v=cfg.on?cfg.vol:0;out._m.gain.setTargetAtTime(v,ac.currentTime,.05);syncMusic()}
+function unlock(){if(unlocked&&ac&&ac.state==="running")return;unlocked=true;const c=ctx();if(!c)return;
+ try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
+ c.resume&&c.resume().then(syncMusic).catch(()=>{});apply()}
+["pointerdown","touchend","click","keydown"].forEach(e=>document.addEventListener(e,unlock,true));
+document.addEventListener("visibilitychange",()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else if(unlocked)ac.resume().catch(()=>{})});
+
+/* instruments */
+const NT={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function hz(n){if(typeof n==="number")return n;const m=/^([A-G])(#|b)?(-?\d)$/.exec(n);if(!m)return 440;return 440*Math.pow(2,(NT[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0)-9)/12+(+m[3]-4))}
+function env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)}
+function osc(type,f,t,dur,vol,dest,a){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);env(g,t,a||.005,vol,dur);o.connect(g).connect(dest);o.start(t);o.stop(t+(a||.005)+dur+.05);return o}
+function bell(f,t,dur,vol,dest){osc("sine",f,t,Math.max(.4,dur*1.2),vol,dest);osc("sine",f*2.01,t,dur*.6,vol*.35,dest);osc("triangle",f*3.98,t,.12,vol*.12,dest)}
+function bass(f,t,dur,vol,dest){osc("triangle",f,t,Math.min(.5,dur*.9),vol,dest,.01)}
+function pad(f,t,dur,vol,dest){const o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter();o.type="sawtooth";o.frequency.value=f;l.type="lowpass";l.frequency.value=900;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+.15);g.gain.setValueAtTime(vol,t+dur*.8);g.gain.exponentialRampToValueAtTime(0.0001,t+dur+.2);o.connect(l).connect(g).connect(dest);o.start(t);o.stop(t+dur+.3)}
+function brass(f,t,dur,vol,dest){[0,-6,6].forEach(dt=>{const o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter();o.type="sawtooth";o.frequency.value=f;o.detune.value=dt;l.type="lowpass";l.frequency.setValueAtTime(700,t);l.frequency.linearRampToValueAtTime(2600,t+.08);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol/3,t+.04);g.gain.setValueAtTime(vol/3,t+dur*.85);g.gain.exponentialRampToValueAtTime(0.0001,t+dur+.15);o.connect(l).connect(g).connect(dest);o.start(t);o.stop(t+dur+.2)})}
+function nz(t,dur,vol,dest,type,freq,q){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type=type||"highpass";f.frequency.value=freq||6000;if(q)f.Q.value=q;env(g,t,.002,vol,dur);s.connect(f).connect(g).connect(dest);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
+function jingle(t,vol,dest){nz(t,.09,vol,dest,"highpass",7000);nz(t+.025,.07,vol*.6,dest,"bandpass",9000,2)}
+function kick(t,vol,dest){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.15);env(g,t,.002,vol,.2);o.connect(g).connect(dest);o.start(t);o.stop(t+.3)}
+function snare(t,vol,dest){nz(t,.12,vol,dest,"bandpass",1800,.8);osc("triangle",190,t,.06,vol*.4,dest)}
+function hat(t,vol,dest){nz(t,.03,vol,dest,"highpass",8000)}
+
+/* songs: "note:beats" tokens, r is a rest */
+const rep=(s,n)=>Array(n).fill(s).join(" ");
+function oom(chords){const R={C:["C3","G2"],F:["F2","C3"],G:["G2","D3"],D:["D3","A2"],Am:["A2","E3"]};return chords.map(c=>`${R[c][0]}:1 ${R[c][1]}:1 ${R[c][0]}:1 ${R[c][1]}:1`).join(" ")}
+const JB="E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:0.5 E5:4 F5:1 F5:1 F5:1.5 F5:0.5 F5:1 E5:1 E5:1 E5:0.5 E5:0.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:0.5 E5:4 F5:1 F5:1 F5:1 F5:1 F5:1 E5:1 E5:1 E5:0.5 E5:0.5 G5:1 G5:1 F5:1 D5:1 C5:4";
+const DH_A="G5:1.5 F5:0.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1",DH_B="D5:0.5 E5:0.5 F5:0.5 D5:0.5 E5:1.5 D5:0.5 C5:1 B4:1 C5:2";
+const DH=[DH_A,DH_B,DH_A,DH_B,"D5:1.5 E5:0.5 F5:1 D5:1 E5:1.5 F5:0.5 G5:1 D5:1 E5:0.5 F#5:0.5 G5:1 A5:0.5 B5:0.5 C6:1 B5:1 A5:1 G5:2",DH_A,"A5:0.5 A5:0.5 A5:0.5 A5:0.5 G5:1.5 F5:0.5 E5:1 D5:1 C5:2"].join(" ");
+function eighths(roots){return roots.map(([r,f])=>`${r}:0.5 ${r}:0.5 ${f}:0.5 ${r}:0.5 ${r}:0.5 ${r}:0.5 ${f}:0.5 ${r}:0.5`).join(" ")}
+const SONGS={
+ theme:{bpm:138,tracks:[{i:bell,v:.32,s:JB},{i:bass,v:.38,s:oom("C C C C F C G G C C C C F C G C".split(" "))},{i:"jingle",v:.14,s:rep("J:1",64)},{i:"kick",v:.35,s:rep("K:2",32)}]},
+ deck:{bpm:120,tracks:[{i:bell,v:.32,s:DH},{i:bass,v:.36,s:oom("C C G C C C G C G C D G C C F C".split(" "))},{i:"jingle",v:.12,s:rep("r:0.5 J:0.5",64)},{i:"kick",v:.3,s:rep("K:2",32)}]},
+ suspense:{bpm:92,tracks:[{i:bell,v:.18,s:"E5:2 C5:1 B4:1 A4:4 r:1 F5:1 E5:1 C5:1 A4:4 D5:2 C5:1 A4:1 F4:2 r:2 E4:1 G#4:1 B4:1 D5:1 C5:2 B4:2"},{i:bass,v:.34,s:eighths([["A2","E3"],["A2","E3"],["F2","C3"],["F2","C3"],["D2","A2"],["D2","A2"],["E2","B2"],["E2","B2"]])},{i:pad,v:.05,s:"A3:8 F3:8 D3:8 E3:8"},{i:"hat",v:.05,s:rep("H:0.5",64)},{i:"kick",v:.3,s:rep("K:4",8)}]}
+};
+function parse(s){return s.trim().split(/\s+/).map(t=>{const k=t.lastIndexOf(":");return [t.slice(0,k),parseFloat(t.slice(k+1))]})}
+for(const k in SONGS)SONGS[k].tracks.forEach(tr=>{tr.n=parse(tr.s)});
+function startSong(name){stopSong();const c=ctx();if(!c||c.state!=="running")return;const song=SONGS[name];if(!song)return;
+ const bus=c.createGain();bus.gain.value=1;bus.connect(mus);const spb=60/song.bpm,t0=c.currentTime+.08;
+ const st=song.tracks.map(tr=>({tr,i:0,t:t0}));playing={name,bus};
+ const step=()=>{const ahead=c.currentTime+.25;st.forEach(x=>{while(x.t<ahead){const [n,b]=x.tr.n[x.i],d=b*spb;
+   if(n!=="r"){const i=x.tr.i;if(i==="jingle")jingle(x.t,x.tr.v,bus);else if(i==="kick")kick(x.t,x.tr.v,bus);else if(i==="hat")hat(x.t,x.tr.v,bus);else i(hz(n),x.t,d,x.tr.v,bus)}
+   x.t+=d;x.i=(x.i+1)%x.tr.n.length}})};
+ step();sched=setInterval(step,60)}
+function stopSong(){if(sched){clearInterval(sched);sched=null}if(playing&&ac){const b=playing.bus;b.gain.setTargetAtTime(0.0001,ac.currentTime,.08);setTimeout(()=>{try{b.disconnect()}catch(e){}},600)}playing=null}
+function syncMusic(){const name=cfg.on&&cfg.music&&unlocked?want:null;if(!name){stopSong();return}if(playing&&playing.name===name)return;startSong(name)}
+
+/* sound effects */
+const FX={
+ tick:t=>{osc("square",1600,t,.025,.05,fx)},
+ tock:t=>{osc("triangle",880,t,.12,.16,fx)},
+ timeup:t=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sawtooth";o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(110,t+.7);env(g,t,.01,.18,.7);o.connect(g).connect(fx);o.start(t);o.stop(t+.8);osc("square",110,t,.6,.06,fx)},
+ right:t=>{["C6","E6","G6"].forEach((n,i)=>bell(hz(n),t+i*.07,.3,.22,fx))},
+ wrong:t=>{const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.setValueAtTime(260,t);o.frequency.exponentialRampToValueAtTime(140,t+.35);env(g,t,.01,.3,.38);o.connect(g).connect(fx);o.start(t);o.stop(t+.45)},
+ chime:t=>{bell(hz("G5"),t,.6,.26,fx)},
+ pop:t=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(1100,t+.08);env(g,t,.003,.25,.1);o.connect(g).connect(fx);o.start(t);o.stop(t+.15)},
+ stamp:t=>{kick(t,.45,fx);nz(t,.05,.2,fx,"bandpass",2500,1);bell(hz("E6"),t+.03,.2,.08,fx)},
+ whoosh:t=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type="bandpass";f.Q.value=1.5;f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(5000,t+.3);env(g,t,.12,.25,.25);s.connect(f).connect(g).connect(fx);s.start(t);s.stop(t+.45)},
+ score:t=>{["C5","E5","G5","C6"].forEach((n,i)=>bell(hz(n),t+i*.08,.3,.2,fx))},
+ fanfare:t=>{const n=[["G4",.14],["C5",.14],["E5",.14],["G5",.34],["E5",.14],["G5",.9]];let x=t;n.forEach(([p,d])=>{brass(hz(p),x,d,.22,fx);x+=d});[0,.5,.9].forEach(o=>jingle(t+o,.2,fx));kick(t,.4,fx);kick(t+.56,.4,fx);bell(hz("C6"),x-.9,1.2,.15,fx)},
+ drumroll:(t,d)=>{d=d||3;let x=t,gap=.09;while(x<t+d){snare(x,.12+.25*((x-t)/d),fx);x+=gap;gap=Math.max(.035,gap*.97)}nz(t+d,1.8,.35,fx,"highpass",5000);kick(t+d,.6,fx)},
+ reveal:t=>{["C4","Eb4","G4","C5"].forEach(n=>brass(hz(n),t,1.1,.16,fx));nz(t,1.5,.3,fx,"highpass",5500);kick(t,.6,fx)},
+ sting:t=>{["A3","C4","E4"].forEach((n,i)=>pad(hz(n),t+i*.05,.9,.07,fx));bell(hz("E5"),t,.8,.12,fx)}
+};
+function sfx(name,arg){const c=ctx();if(!c||!cfg.on||c.state!=="running")return;const f=FX[name];if(f)try{f(c.currentTime+.01,arg)}catch(e){}}
+function tone(f,d,type,vol){const c=ctx();if(!c||!cfg.on||c.state!=="running")return;try{osc(type||"triangle",f,c.currentTime+.01,d||.15,Math.min(.4,vol||.15),fx)}catch(e){}}
+function music(name){want=name||null;syncMusic()}
+
+/* button and panel */
+const ICON_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const ICON_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const btn=document.createElement("button");btn.id="xaBtn";btn.type="button";btn.setAttribute("aria-haspopup","true");btn.setAttribute("aria-controls","xaPanel");
+const pnl=document.createElement("div");pnl.id="xaPanel";pnl.hidden=true;pnl.setAttribute("role","dialog");pnl.setAttribute("aria-label","Sound settings");
+pnl.innerHTML='<h3>Sound</h3><div class="xr"><button type="button" id="xaOn">Sound on</button><button type="button" id="xaOff">Mute</button></div><div class="xr"><button type="button" id="xaMus">Music on</button><button type="button" id="xaNoMus">Music off</button></div><label for="xaVol">Volume</label><input type="range" id="xaVol" min="0" max="100" step="5"><button type="button" class="xc" id="xaClose">Done</button><p id="xaNote"></p>';
+function paint(){btn.innerHTML=cfg.on&&cfg.vol>0?ICON_ON:ICON_OFF;btn.setAttribute("aria-label",cfg.on?"Sound settings, sound is on":"Sound settings, sound is muted");
+ const q=id=>pnl.querySelector("#"+id);q("xaOn").setAttribute("aria-pressed",cfg.on);q("xaOff").setAttribute("aria-pressed",!cfg.on);q("xaMus").setAttribute("aria-pressed",cfg.music);q("xaNoMus").setAttribute("aria-pressed",!cfg.music);q("xaVol").value=Math.round(cfg.vol*100);
+ q("xaNote").textContent=quietDefault?"This phone starts muted so it doesn't clash with the host screen.":"Music plays on the menus. Turn the phone's own volume up too."}
+function set(k,v){cfg[k]=v;if(k==="vol"&&v>0)cfg.on=true;store();paint();apply();if(k==="on"&&v)sfx("chime")}
+pnl.addEventListener("click",e=>{const id=e.target.id;if(id==="xaOn")set("on",true);if(id==="xaOff")set("on",false);if(id==="xaMus")set("music",true);if(id==="xaNoMus")set("music",false);if(id==="xaClose"){pnl.hidden=true;btn.focus()}});
+pnl.querySelector("#xaVol").addEventListener("input",e=>set("vol",e.target.value/100));
+btn.addEventListener("click",()=>{pnl.hidden=!pnl.hidden;if(!pnl.hidden)pnl.querySelector("#xaOn").focus()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pnl.hidden){pnl.hidden=true;btn.focus()}});
+document.addEventListener("click",e=>{if(!pnl.hidden&&!pnl.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))pnl.hidden=true});
+function mount(){document.body.appendChild(pnl);document.body.appendChild(btn);paint()}
+if(document.body)mount();else document.addEventListener("DOMContentLoaded",mount);
+return {profile:load,music,sfx,tone,unlock,top:on=>document.body.classList.toggle("xa-top",!!on),lift:on=>document.body.classList.toggle("xa-lift",!!on),get on(){return cfg.on},songs:SONGS};
+})();
+</script>
+<!--xa-end-->
+<header class="top"><span class="disp">Christmas emoji puzzles</span><a id="allGames" class="hide" href="../">All games</a></header>
 <main>
 
 <section id="sHome">
@@ -167,9 +288,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const fresh=()=>({mode:"home",nTeams:2,names:["Team Pav","Team Prawn","Team Thong","Team Esky"],per:6,secs:30,scores:[0,0,0,0],round:0,q:0,deck:null,stage:"ask",hint:false,got:[],timeLeft:30,paused:false,inGame:false,mute:false});
 let S=fresh();
 function save(){try{localStorage.setItem("emojiXmas1",JSON.stringify(S))}catch(e){}}
-let shown="";function show(id){if(shown===id)return;shown=id;for(const s of["sHome","sIntro","sQ","sBoard","sWin"])$(s).classList.toggle("hide",s!==id);window.scrollTo(0,0)}
+let shown="";function show(id){XA.profile("emoji",false);XA.music(id==="sQ"||id==="sWin"?null:"deck");if(shown===id)return;shown=id;for(const s of["sHome","sIntro","sQ","sBoard","sWin"])$(s).classList.toggle("hide",s!==id);window.scrollTo(0,0)}
 let AC=null;
-function beep(f,d,type){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.22,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function beep(f,d,type){XA.tone(f,d,type,.2)}
 function ask(text,yes){$("dlgText").textContent=text;const d=$("dlg");$("dlgYes").onclick=()=>{d.close();yes()};$("dlgNo").onclick=()=>d.close();if(d.showModal)d.showModal();else yes()}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function makeDeck(per){const pools={carols:shuffle(P.carols.map((_,i)=>["carols",i])),films:shuffle(P.films.map((_,i)=>["films",i])),aussie:shuffle(P.aussie.map((_,i)=>["aussie",i]))};
@@ -199,7 +320,7 @@ $("iGo").onclick=()=>{S.q=0;newQ()};
 
 /* puzzle */
 let tick=null;
-function newQ(){S.stage="ask";S.hint=false;S.got=[];S.timeLeft=S.secs;S.paused=false;renderQ();startClock()}
+function newQ(){XA.sfx("whoosh");S.stage="ask";S.hint=false;S.got=[];S.timeLeft=S.secs;S.paused=false;renderQ();startClock()}
 function cur(){const [k,i]=S.deck[S.round][S.q];return{k,e:P[k][i][0],a:P[k][i][1]}}
 function renderQ(){S.mode="q";show("sQ");const c=cur(),n=S.deck[S.round].length;
  $("qPill").textContent=`Round ${S.round+1} · Puzzle ${S.q+1} of ${n}`;$("qX2").classList.toggle("hide",S.round!==3);
@@ -211,21 +332,21 @@ function renderQ(){S.mode="q";show("sQ");const c=cur(),n=S.deck[S.round].length;
  const timed=S.secs>0;$("tbarW").classList.toggle("hide",!timed);$("tnum").classList.toggle("hide",!timed);$("pause").classList.toggle("hide",!timed);
  $("pause").textContent=S.paused?"Carry on timer":"Pause timer";drawClock();
  $("award").innerHTML=S.names.slice(0,S.nTeams).map((nm,i)=>`<button type="button" data-i="${i}" aria-pressed="${S.got.includes(i)}" style="background:${TEAMC[i]}">${S.got.includes(i)?"✓ ":""}${esc(nm)}</button>`).join("");
- $("award").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.got=S.got.includes(i)?S.got.filter(x=>x!==i):[...S.got,i];renderQ()});
+ $("award").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!S.got.includes(i))XA.sfx("right");S.got=S.got.includes(i)?S.got.filter(x=>x!==i):[...S.got,i];renderQ()});
  $("nextQ").textContent=S.q+1<n?"Next puzzle":(S.round<3?"See the scores":"See who won");save()}
 function drawClock(){if(!S.secs)return;$("tnum").textContent=S.timeLeft;$("tbar").style.width=(S.timeLeft/S.secs*100)+"%"}
 function startClock(){clearInterval(tick);if(!S.secs||S.stage!=="ask")return;
- tick=setInterval(()=>{if(S.paused)return;S.timeLeft=Math.max(0,S.timeLeft-1);drawClock();if(S.timeLeft<=5&&S.timeLeft>0)beep(660,.08);if(S.timeLeft===0){clearInterval(tick);beep(300,.5,"sawtooth");$("tnum").textContent="Time!"}save()},1000)}
-$("hint").onclick=()=>{S.hint=true;renderQ()};
+ tick=setInterval(()=>{if(S.paused)return;S.timeLeft=Math.max(0,S.timeLeft-1);drawClock();if(S.timeLeft<=5&&S.timeLeft>0)beep(660,.08);else if(S.timeLeft>5)XA.sfx("tick");if(S.timeLeft===0){clearInterval(tick);XA.sfx("timeup");$("tnum").textContent="Time!"}save()},1000)}
+$("hint").onclick=()=>{S.hint=true;XA.sfx("pop");renderQ()};
 $("pause").onclick=()=>{S.paused=!S.paused;renderQ()};
-$("reveal").onclick=()=>{clearInterval(tick);S.stage="award";beep(880,.2);renderQ()};
+$("reveal").onclick=()=>{clearInterval(tick);S.stage="award";XA.sfx("chime");renderQ()};
 $("nextQ").onclick=()=>{const pts=S.round===3?2:1;S.got.forEach(i=>S.scores[i]+=pts);S.got=[];
  if(S.q+1<S.deck[S.round].length){S.q++;newQ()}else if(S.round<3)renderBoard();else renderWin()};
 
 /* scores */
 function bars(el){const max=Math.max(1,...S.scores.slice(0,S.nTeams));
  el.innerHTML=S.names.slice(0,S.nTeams).map((nm,i)=>`<div class="bar"><span>${esc(nm)}</span><span class="track"><i style="width:${S.scores[i]/max*100}%;background:${TEAMC[i]}"></i></span><span class="pts">${S.scores[i]}</span></div>`).join("")}
-function renderBoard(){S.mode="board";show("sBoard");$("bTitle").textContent=`Scores after round ${S.round+1}`;bars($("board"));
+function renderBoard(){S.mode="board";show("sBoard");XA.sfx("score");$("bTitle").textContent=`Scores after round ${S.round+1}`;bars($("board"));
  $("bGo").textContent=S.round===2?"Lightning round (double points)":"Round "+(S.round+2);$("fixBox").classList.add("hide");save()}
 $("bGo").onclick=()=>{S.round++;renderIntro()};
 $("endGame").onclick=()=>ask("Finish the game now and show the winner?",renderWin);
@@ -233,16 +354,14 @@ $("fix").onclick=()=>{const b=$("fixBox");b.classList.toggle("hide");
  b.innerHTML="<h2>Fix a score</h2>"+S.names.slice(0,S.nTeams).map((nm,i)=>`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${esc(nm)}</b><span class="row"><button class="btn alt" type="button" data-i="${i}" data-d="-1" aria-label="Take a point off ${esc(nm)}">−1</button><span class="disp" style="font-size:26px;min-width:2ch;text-align:center">${S.scores[i]}</span><button class="btn alt" type="button" data-i="${i}" data-d="1" aria-label="Add a point to ${esc(nm)}">+1</button></span></div>`).join("");
  b.querySelectorAll("button").forEach(x=>x.onclick=()=>{S.scores[+x.dataset.i]=Math.max(0,S.scores[+x.dataset.i]+ +x.dataset.d);bars($("board"));save();$("fix").onclick();$("fix").onclick()})};
 function renderWin(){S.mode="win";S.inGame=false;clearInterval(tick);show("sWin");const top=Math.max(...S.scores.slice(0,S.nTeams));
- const w=S.names.slice(0,S.nTeams).filter((_,i)=>S.scores[i]===top);$("wName").textContent=w.length>1?"A tie: "+w.join(" and "):w[0];bars($("wBoard"));beep(660,.2);setTimeout(()=>beep(880,.3),200);save()}
+ const w=S.names.slice(0,S.nTeams).filter((_,i)=>S.scores[i]===top);$("wName").textContent=w.length>1?"A tie: "+w.join(" and "):w[0];bars($("wBoard"));XA.sfx("fanfare");setTimeout(()=>{if(shown==="sWin")XA.music("deck")},2600);save()}
 $("again").onclick=()=>renderHome();
 
 function resume(){if(!S.deck){renderHome();return}
  if(S.mode==="q"){S.paused=true;renderQ();startClock()}else if(S.mode==="board")renderBoard();else if(S.mode==="win")renderWin();else renderIntro()}
-$("mute").onclick=()=>{S.mute=!S.mute;$("mute").textContent=S.mute?"Sound off":"Sound on";$("mute").setAttribute("aria-pressed",S.mute);save()};
 if(!window.claude)$("allGames").classList.remove("hide");
 function start(data){let saved=null;try{saved=JSON.parse(localStorage.getItem("emojiXmas1")||"null")}catch(e){}
  const src=data&&data.S?data.S:saved;if(src&&typeof src==="object")S=Object.assign(fresh(),src);
- $("mute").textContent=S.mute?"Sound off":"Sound on";$("mute").setAttribute("aria-pressed",!!S.mute);
  if(S.inGame&&["intro","q","board"].includes(S.mode))resume();else if(S.mode==="win")renderWin();else renderHome()}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({S}));

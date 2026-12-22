@@ -53,6 +53,14 @@ Both work the same way. *The Case of the Missing Pavlova* is family friendly (so
 
 The two pages are built from `tools/mystery/engine.html` and the story text in `tools/mystery/build.py`. To change the wording, edit `build.py` and run `python3 tools/mystery/build.py` from the repo root.
 
+## Music and sound
+
+Every game has festive music and sound effects, made in the browser with the Web Audio API (no audio files). The menus play Jingle Bells or Deck the Halls (both public domain), the mysteries have an original suspense loop and a drumroll reveal, and the timers tick. Sound starts after the first tap, because phones need that.
+
+The round speaker button in the corner turns sound and music on or off and sets the volume. Team answer pads, bingo cards and mystery player phones start muted so they don't clash with the host screen.
+
+The sound code lives in `tools/sound/xmas-sound.html`. After changing it, run `python3 tools/sound/inject.py` and then `python3 tools/mystery/build.py` to update every page.
+
 ## Putting the games online
 
 The repo is private, so guests can't open it yet. Two free ways to give everyone a link:
