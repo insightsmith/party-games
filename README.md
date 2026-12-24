@@ -63,11 +63,14 @@ The sound code lives in `tools/sound/xmas-sound.html`. After changing it, run `p
 
 ## Putting the games online
 
-The repo is private, so guests can't open it yet. Two free ways to give everyone a link:
+The games are live on GitHub Pages: https://insightsmith.github.io/party-games/. A push to `main` updates them after a minute or two.
 
-- **GitHub Pages:** make the repo public, then Settings → Pages → Deploy from branch `main`, folder `/`. The link looks like `https://insightsmith.github.io/party-games/`.
-- **Netlify:** connect the repo (or drag the folder onto Netlify Drop). No build command; publish directory is the repo root.
+## QR codes
+
+Each game's start screen, both mystery setup screens and the menu have a QR code that opens that page. On a wide screen it shows straight away; on a phone, tap **QR code for guests' phones**. [`qr/`](https://insightsmith.github.io/party-games/qr/) shows every code on one page, to print on one A4 sheet or put on the TV.
+
+The codes are inline SVG made by `tools/qr/build.mjs`. If the address changes, edit `BASE` there and run `npm i --no-save qrcode && node tools/qr/build.mjs && python3 tools/mystery/build.py` from the repo root.
 
 ## Adding a game
 
-Put the game in its own folder as `index.html`, then add one line to the `GAMES` list near the bottom of the root `index.html` and a section to this README. A back link to the menu can point at `../`.
+Put the game in its own folder as `index.html`, then add one line to the `GAMES` list near the bottom of the root `index.html`, one to `PAGES` in `tools/qr/build.mjs`, and a section to this README. A back link to the menu can point at `../`.

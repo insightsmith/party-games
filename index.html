@@ -14,7 +14,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Lilita One",Impact,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
 .hero{background:var(--red);color:#fff;padding:32px 18px 0;overflow:hidden}
-.hero div{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:end}
+.hero>div{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:end}
 .hero h1{font-size:clamp(40px,9vw,68px)}
 .hero p{font-size:19px;max-width:34ch;margin:12px 0 30px}
 .hero svg{width:100%;height:auto;display:block}
@@ -28,7 +28,7 @@ main{max-width:1000px;margin:0 auto;padding:18px 16px 40px}
 .tips{margin-top:22px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
 .tips h2{font-size:24px;margin-bottom:6px}
 .tips li{margin:4px 0}
-@media(max-width:600px){.hero div{grid-template-columns:1fr}.hero svg{max-width:300px;margin-left:auto}}
+@media(max-width:600px){.hero>div{grid-template-columns:1fr}.hero svg{max-width:300px;margin-left:auto}}
 </style>
 </head>
 <body>
@@ -47,12 +47,22 @@ main{max-width:1000px;margin:0 auto;padding:18px 16px 40px}
  </svg>
 </div></header>
 <main>
+ <!--qr-start--><style>
+.qrc{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:20px;margin:14px 0}
+.qrc summary{cursor:pointer;font-weight:800;padding:12px 18px;min-height:48px;touch-action:manipulation}
+.qrc .qrb{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:0 18px 18px}
+.qrc svg{display:block;flex:none;width:min(72vw,max(240px,34vh));height:auto;border-radius:12px}
+.qrc p{flex:1 1 200px;margin:0;font-size:18px}
+.qrc .u{display:block;margin-top:8px;font-size:15px;opacity:.8;overflow-wrap:anywhere}
+</style><details class="qrc"><summary>QR code for guests' phones</summary><div class="qrb"><svg viewBox="0 0 41 41" role="img" aria-label="QR code for https://insightsmith.github.io/party-games/" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h41v41H0z"/><path fill="#000" d="M4 4h7v1h-7zM13 4h2v1h-2zM20 4h1v1h-1zM22 4h4v1h-4zM27 4h1v1h-1zM30 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h2v1h-2zM19 5h2v1h-2zM22 5h1v1h-1zM25 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h3v1h-3zM18 6h2v1h-2zM23 6h5v1h-5zM30 6h1v1h-1zM32 6h3v1h-3zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM22 7h2v1h-2zM25 7h1v1h-1zM28 7h1v1h-1zM30 7h1v1h-1zM32 7h3v1h-3zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM16 8h5v1h-5zM24 8h1v1h-1zM26 8h1v1h-1zM30 8h1v1h-1zM32 8h3v1h-3zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM17 9h2v1h-2zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM27 9h2v1h-2zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h7v1h-7zM12 11h2v1h-2zM16 11h1v1h-1zM18 11h1v1h-1zM20 11h1v1h-1zM23 11h3v1h-3zM27 11h1v1h-1zM4 12h1v1h-1zM6 12h5v1h-5zM13 12h3v1h-3zM17 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM26 12h3v1h-3zM30 12h5v1h-5zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h2v1h-2zM20 13h4v1h-4zM26 13h2v1h-2zM30 13h2v1h-2zM33 13h4v1h-4zM5 14h2v1h-2zM8 14h1v1h-1zM10 14h1v1h-1zM12 14h2v1h-2zM15 14h5v1h-5zM21 14h1v1h-1zM26 14h1v1h-1zM32 14h1v1h-1zM34 14h2v1h-2zM5 15h1v1h-1zM7 15h1v1h-1zM11 15h7v1h-7zM20 15h3v1h-3zM28 15h2v1h-2zM32 15h4v1h-4zM9 16h3v1h-3zM14 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM23 16h7v1h-7zM31 16h3v1h-3zM8 17h1v1h-1zM11 17h3v1h-3zM15 17h2v1h-2zM19 17h1v1h-1zM21 17h2v1h-2zM25 17h1v1h-1zM28 17h1v1h-1zM30 17h1v1h-1zM34 17h3v1h-3zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h4v1h-4zM18 18h3v1h-3zM22 18h1v1h-1zM24 18h3v1h-3zM29 18h2v1h-2zM32 18h1v1h-1zM35 18h1v1h-1zM5 19h4v1h-4zM13 19h2v1h-2zM18 19h2v1h-2zM25 19h1v1h-1zM27 19h1v1h-1zM29 19h2v1h-2zM33 19h2v1h-2zM5 20h2v1h-2zM8 20h1v1h-1zM10 20h1v1h-1zM13 20h1v1h-1zM16 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM26 20h4v1h-4zM31 20h3v1h-3zM36 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM12 21h2v1h-2zM16 21h1v1h-1zM18 21h1v1h-1zM23 21h5v1h-5zM30 21h2v1h-2zM33 21h2v1h-2zM36 21h1v1h-1zM7 22h4v1h-4zM12 22h2v1h-2zM15 22h1v1h-1zM17 22h3v1h-3zM22 22h1v1h-1zM25 22h1v1h-1zM29 22h4v1h-4zM34 22h2v1h-2zM4 23h3v1h-3zM11 23h1v1h-1zM13 23h2v1h-2zM16 23h3v1h-3zM24 23h6v1h-6zM31 23h4v1h-4zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h3v1h-3zM14 24h2v1h-2zM19 24h1v1h-1zM22 24h1v1h-1zM25 24h1v1h-1zM28 24h2v1h-2zM31 24h3v1h-3zM4 25h1v1h-1zM6 25h2v1h-2zM11 25h1v1h-1zM13 25h2v1h-2zM17 25h4v1h-4zM24 25h5v1h-5zM30 25h1v1h-1zM33 25h2v1h-2zM36 25h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM15 26h2v1h-2zM18 26h1v1h-1zM23 26h1v1h-1zM30 26h1v1h-1zM34 26h2v1h-2zM4 27h1v1h-1zM6 27h4v1h-4zM11 27h2v1h-2zM14 27h2v1h-2zM18 27h1v1h-1zM20 27h1v1h-1zM22 27h8v1h-8zM32 27h5v1h-5zM4 28h1v1h-1zM8 28h5v1h-5zM16 28h3v1h-3zM21 28h1v1h-1zM23 28h2v1h-2zM26 28h1v1h-1zM28 28h6v1h-6zM36 28h1v1h-1zM12 29h2v1h-2zM16 29h1v1h-1zM20 29h5v1h-5zM27 29h2v1h-2zM32 29h1v1h-1zM34 29h3v1h-3zM4 30h7v1h-7zM13 30h1v1h-1zM15 30h2v1h-2zM19 30h3v1h-3zM24 30h1v1h-1zM26 30h3v1h-3zM30 30h1v1h-1zM32 30h1v1h-1zM34 30h2v1h-2zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM14 31h2v1h-2zM17 31h6v1h-6zM27 31h2v1h-2zM32 31h5v1h-5zM4 32h1v1h-1zM6 32h3v1h-3zM10 32h1v1h-1zM12 32h3v1h-3zM17 32h4v1h-4zM23 32h4v1h-4zM28 32h6v1h-6zM35 32h2v1h-2zM4 33h1v1h-1zM6 33h3v1h-3zM10 33h1v1h-1zM12 33h1v1h-1zM14 33h2v1h-2zM17 33h3v1h-3zM21 33h2v1h-2zM29 33h1v1h-1zM32 33h1v1h-1zM36 33h1v1h-1zM4 34h1v1h-1zM6 34h3v1h-3zM10 34h1v1h-1zM12 34h1v1h-1zM14 34h1v1h-1zM18 34h3v1h-3zM22 34h1v1h-1zM24 34h4v1h-4zM30 34h2v1h-2zM33 34h2v1h-2zM4 35h1v1h-1zM10 35h1v1h-1zM13 35h2v1h-2zM17 35h3v1h-3zM22 35h1v1h-1zM25 35h3v1h-3zM29 35h1v1h-1zM32 35h1v1h-1zM34 35h1v1h-1zM4 36h7v1h-7zM12 36h1v1h-1zM17 36h5v1h-5zM26 36h4v1h-4zM31 36h1v1h-1zM35 36h1v1h-1z"/></svg><p>Opens this menu, with all six games on it.<span class="u">insightsmith.github.io/party-games</span></p></div></details><!--qr-end-->
+ <!--qr-open--><script>document.querySelectorAll('details.qrc').forEach(d=>{d.open=innerWidth>=900})</script>
  <div class="games" id="games"></div>
  <section class="tips">
   <h2>Before the guests arrive</h2>
   <ul>
    <li>Open each game once on the host phone or laptop so it's ready to go.</li>
    <li>For the trivia race, emoji puzzles and the two mysteries, put the host screen on the TV or a laptop everyone can see.</li>
+   <li>Put <a href="qr/">the page with every QR code</a> on the TV, or print it, so guests can scan instead of typing the link.</li>
    <li>Turn the phone volume up for the countdown beeps, and keep a charger handy.</li>
   </ul>
  </section>

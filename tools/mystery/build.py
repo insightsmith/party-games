@@ -250,7 +250,10 @@ THEMES = {
           '--soft:light-dark(#7b5560,#d9bfc5);--line:light-dark(#f1d9c4,#4a3239);--acc:light-dark(#d42a46,#ff5a73);--onacc:#fff;'
           '--sup:light-dark(#0f6f7a,#1aa3b3);--onsup:#fff;--hi:#f5b81c;--heroBg:#d42a46;--heroInk:#fff;'
           '--evBg:#127f8c;--evInk:#fff;--tape:#f5b81c;--disp:Shrikhand,Georgia,serif}'
-          ':root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}'),
+          ':root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}'
+          # older phones (iOS before 17.5) don't know light-dark(): give them the light colours
+          '@supports not (color:light-dark(#000,#fff)){:root{--bg:#fff3e2;--card:#ffffff;--ink:#2a1418;--soft:#7b5560;--line:#f1d9c4;'
+          '--acc:#d42a46;--sup:#0f6f7a}}'),
    search='A family-friendly Aussie Christmas whodunit party game for 6 to 10 players. One host screen tells the story, shows three rounds of evidence with a timer and runs the vote and dramatic reveal, while each guest sees a secret character card and detective notebook on their phone. Strawberry red, pool teal and passionfruit yellow, like a murder mystery party kit or a game of Cluedo.'),
  'bbq': dict(
    fonts='family=Abril+Fatface',
@@ -260,19 +263,20 @@ THEMES = {
    search='A cosy murder mystery party game set at an Australian Christmas Eve barbecue, for 6 to 10 players. One host screen tells the story, shows three rounds of evidence with a timer and runs the vote and dramatic reveal, while each guest sees a secret suspect card and detective notebook on their phone. Deep wine red with ember orange and brass, like a murder mystery dinner party kit.'),
 }
 
-def page(c, hero):
+def page(name, c, hero):
     for ch, a in zip(c['chars'], PATTERN):
         ch['a'] = a
     # sanity: all trait combinations unique
     assert len({tuple(x['a']) for x in c['chars']}) == len(c['chars'])
     t = THEMES[c['id']]
+    qr = open(os.path.join(HERE, '..', 'qr', 'codes', name + '.html'), encoding='utf-8').read().strip()
     data = json.dumps(c, ensure_ascii=False).replace('</', '<\\/')
     return (ENGINE.replace('__TITLE__', c['title']).replace('__SEARCH__', t['search'])
             .replace('__FONTS__', t['fonts']).replace('__THEME__', t['theme'])
-            .replace('__HERO__', hero).replace('__CONTENT__', data))
+            .replace('__HERO__', hero).replace('__QR__', qr).replace('__CONTENT__', data))
 
 os.makedirs(OUT, exist_ok=True)
 for name, c, hero in [('missing-pavlova', PAV, PAV_HERO), ('christmas-bbq-murder', BBQ, BBQ_HERO)]:
     d = os.path.join(OUT, name); os.makedirs(d, exist_ok=True)
-    open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page(c, hero))
+    open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page(name, c, hero))
     print('wrote', d)
